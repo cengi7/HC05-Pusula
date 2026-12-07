@@ -197,11 +197,27 @@ public class MainActivity extends AppCompatActivity {
         }
         if (derece < 0 || derece > 360) return;
 
+        String acikYon = acikYonAdi(yon);
+
         runOnUiThread(() -> {
-            tvYon.setText(yon);
+            tvYon.setText(acikYon);
             tvDerece.setText(String.format(Locale.US, "%.1f°", derece));
             pusula.setAci((float) derece);
         });
+    }
+
+    private String acikYonAdi(String kisaltma) {
+        switch (kisaltma) {
+            case "K":  return "KUZEY";
+            case "KD": return "KUZEY DOĞU";
+            case "D":  return "DOĞU";
+            case "GD": return "GÜNEY DOĞU";
+            case "G":  return "GÜNEY";
+            case "GB": return "GÜNEY BATI";
+            case "B":  return "BATI";
+            case "KB": return "KUZEY BATI";
+            default:   return kisaltma;
+        }
     }
 
     private void baglantiyiKes() {
