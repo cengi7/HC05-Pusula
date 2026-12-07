@@ -4,14 +4,14 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:background="#1E1E1E"
+    android:background="#000000"
     android:fitsSystemWindows="true"
     android:paddingStart="20dp"
     android:paddingEnd="20dp"
     android:paddingTop="16dp"
     android:paddingBottom="16dp">
 
-    <!-- Üst Bölüm: Yön ve Derece yan yana (kesilmez) -->
+    <!-- Üst Bölüm: Yön ve Derece -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -40,15 +40,15 @@
             android:textColor="#FFFFFF" />
     </LinearLayout>
 
-    <!-- Orta Bölüm: Küçültülmüş Pusula (240dp) -->
+    <!-- Orta Bölüm: Pusula -->
     <com.cengiz.hc05pusula.PusulaView
         android:id="@+id/pusula"
-        android:layout_width="240dp"
-        android:layout_height="240dp"
-        android:layout_marginTop="4dp"
+        android:layout_width="250dp"
+        android:layout_height="250dp"
+        android:layout_marginTop="8dp"
         android:layout_marginBottom="12dp" />
 
-    <!-- Esnek boşluk (butonları alta iter ama taşırmaz) -->
+    <!-- Esnek boşluk -->
     <View
         android:layout_width="match_parent"
         android:layout_height="0dp"

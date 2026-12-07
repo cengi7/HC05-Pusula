@@ -45,7 +45,7 @@ public class PusulaView extends View {
         paintCizgi.setStyle(Paint.Style.STROKE);
         paintCizgi.setColor(Color.parseColor("#B0BEC5"));
 
-        paintYazi.setColor(Color.parseColor("#FFFFFF"));
+        paintYazi.setColor(Color.WHITE);
         paintYazi.setTextAlign(Paint.Align.CENTER);
         paintYazi.setFakeBoldText(true);
 
@@ -69,24 +69,27 @@ public class PusulaView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
+        // Tam siyah zemin
+        canvas.drawColor(Color.BLACK);
+
         int w = getWidth();
         int h = getHeight();
         float cx = w / 2f;
         float cy = h / 2f;
 
-        float yaricap = Math.min(w, h) / 2f - 40f;
+        float yaricap = (Math.min(w, h) / 2f) * 0.88f;
         if (yaricap <= 0) return;
 
-        // Dış kadran dairesi
+        // Dış kadran çemberi
         canvas.drawCircle(cx, cy, yaricap, paintKadran);
 
         // Derece çizgileri
         for (int d = 0; d < 360; d += 15) {
             float rad = (float) Math.toRadians(d);
             float disR = yaricap;
-            float icR = (d % 90 == 0) ? yaricap - 22f
-                    : (d % 45 == 0) ? yaricap - 14f
-                    : yaricap - 7f;
+            float icR = (d % 90 == 0) ? yaricap * 0.90f
+                    : (d % 45 == 0) ? yaricap * 0.94f
+                    : yaricap * 0.965f;
             paintCizgi.setStrokeWidth(d % 90 == 0 ? 4f : 2f);
             float x1 = cx + (float) Math.sin(rad) * icR;
             float y1 = cy - (float) Math.cos(rad) * icR;
@@ -95,25 +98,28 @@ public class PusulaView extends View {
             canvas.drawLine(x1, y1, x2, y2, paintCizgi);
         }
 
-        // Yön harfleri (K kırmızı, D-G-B beyaz)
-        String[] harfler = {"K", "D", "G", "B"};
+        // Sağdaki görsele göre yön harfleri: Üst=G, Sağ=B, Alt=K (Kırmızı), Sol=D
+        String[] harfler = {"G", "B", "K", "D"};
         int[] aciDegerleri = {0, 90, 180, 270};
-        paintYazi.setTextSize(yaricap * 0.16f);
-        float yaziR = yaricap - 42f;
+        paintYazi.setTextSize(yaricap * 0.18f);
+        float yaziR = yaricap * 0.74f;
+        float yaziDikeyMerkez = -(paintYazi.descent() + paintYazi.ascent()) / 2f;
 
         for (int i = 0; i < 4; i++) {
             float rad = (float) Math.toRadians(aciDegerleri[i]);
             float x = cx + (float) Math.sin(rad) * yaziR;
-            float y = cy - (float) Math.cos(rad) * yaziR + paintYazi.getTextSize() / 3f;
-            paintYazi.setColor(i == 0 ? Color.parseColor("#EF5350") : Color.parseColor("#FFFFFF"));
+            float y = cy - (float) Math.cos(rad) * yaziR + yaziDikeyMerkez;
+            paintYazi.setColor("K".equals(harfler[i])
+                    ? Color.parseColor("#EF5350")
+                    : Color.WHITE);
             canvas.drawText(harfler[i], x, y, paintYazi);
         }
 
-        // İbre çizimi
+        // İbre çizimi (0 derecede kırmızı uç alttaki K harfine bakar)
         canvas.save();
-        canvas.rotate(aci, cx, cy);
+        canvas.rotate(aci + 180f, cx, cy);
 
-        float ibreBoy = yaricap * 0.66f;
+        float ibreBoy = yaricap * 0.58f;
         float ibreGenis = yaricap * 0.10f;
 
         kuzeyPath.reset();

@@ -4,8 +4,11 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothSocket;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.widget.Button;
@@ -20,6 +23,8 @@ import androidx.core.app.ActivityCompat;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
@@ -35,12 +40,19 @@ public class MainActivity extends AppCompatActivity {
 
     private BluetoothAdapter btAdapter;
     private BluetoothSocket socket;
-    private Thread okumaThread;
     private volatile boolean bagli = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Üst ve alt sistem çubuklarını tam siyah yap
+        getWindow().setStatusBarColor(Color.BLACK);
+        getWindow().setNavigationBarColor(Color.BLACK);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+        }
+
         setContentView(R.layout.activity_main);
 
         tvYon = findViewById(R.id.tvYon);
@@ -50,7 +62,9 @@ public class MainActivity extends AppCompatActivity {
         btnKes = findViewById(R.id.btnKes);
         pusula = findViewById(R.id.pusula);
 
-        btAdapter = BluetoothAdapter.getDefaultAdapter();
+        BluetoothManager btManager = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+        btAdapter = (btManager != null) ? btManager.getAdapter() : null;
+
         if (btAdapter == null) {
             tvDurum.setText("Bu cihazda Bluetooth yok");
             btnBaglan.setEnabled(false);
@@ -148,15 +162,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void okumaBaslat() {
-        okumaThread = new Thread(() -> {
+        Thread okumaThread = new Thread(() -> {
             try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(socket.getInputStream()))) {
+                    new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
                 String satir;
                 while (bagli && (satir = reader.readLine()) != null) {
                     isleSatir(satir.trim());
                 }
-            } catch (IOException e) {
-                // bağlantı kesilmiş olabilir
+            } catch (IOException ignored) {
             } finally {
                 runOnUiThread(() -> {
                     if (bagli) tvDurum.setText("Bağlantı koptu");
@@ -173,17 +186,20 @@ public class MainActivity extends AppCompatActivity {
         String[] parca = satir.split(",");
         if (parca.length != 2) return;
 
-        String yon = parca[0].trim();
+        String yon = parca[0].trim().replaceAll("[^KGBD?]", "");
+        if (yon.isEmpty()) return;
+
         double derece;
         try {
             derece = Double.parseDouble(parca[1].trim());
         } catch (NumberFormatException e) {
             return;
         }
+        if (derece < 0 || derece > 360) return;
 
         runOnUiThread(() -> {
             tvYon.setText(yon);
-            tvDerece.setText(String.format(java.util.Locale.US, "%.1f°", derece));
+            tvDerece.setText(String.format(Locale.US, "%.1f°", derece));
             pusula.setAci((float) derece);
         });
     }
